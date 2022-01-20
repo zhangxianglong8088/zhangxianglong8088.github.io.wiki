@@ -1,0 +1,65 @@
+> **反射：**
+
+      Java的反射是指程序在运行期可以拿到一个对象的所有信息，比如程序在运行期，对某个实例一无所知的情况下，如何调用其方法。
+
+**> Class 是什么：**
+      xxx.java 文件被编译器编译为xxx.class 文件之后，类加载器会把 xxx.class 文件加载到JVM内存中，同时JVM就为这个class创建对应的Class类型的实例
+
+       Class对象是有JVM创建，其构造方式是私有的：
+       
+        private Class(ClassLoader loader) {
+        // Initialize final field for classLoader.  The initialization value of non-null
+        // prevents future JIT optimizations from assuming this final field is null.
+         classLoader = loader;
+        }
+
+     Class 对象包含了当前类的所有信息，这种通过Class实例获取class信息的方法称为反射（Reflection）
+
+**获取Class对象的三种方法：**
+   （1）、Class clazz = XXX.class;
+    (2)、XXX xxx = new  XXX();
+      Class clazz = xxx.getClass();
+    (3)、Class class = Class.forname("com.xx.XXX");//通过静态方法
+ 
+**拿到Class对象之后可以干什么：** Class API的使用
+（1）、创建XXX的对象
+（2）、获取XXX的私有、公有字段
+（3）、执行private、public的方法
+
+****JVM 的动态类加载
+  public class Main {
+    public static void main(String[] args) {
+        if (args.length > 0) {
+            create(args[0]);
+        }
+    }
+
+    static void create(String name) {
+        Person p = new Person(name);
+    }
+}
+
+  Main 的main方法执行的时候，会首先加载Main类，这时候不会加载Person，当调用到create方法的时候使用到person的时候才回去加载Person类
+
+  例如，Commons Logging总是优先使用Log4j，只有当Log4j不存在时，才使用JDK的logging。利用JVM动态加载特性，大致的实现代码如下：
+// Commons Logging优先使用Log4j:
+LogFactory factory = null;
+if (isClassPresent("org.apache.logging.log4j.Logger")) {
+    factory = createLog4j();
+} else {
+    factory = createJdkLog();
+}
+
+boolean isClassPresent(String name) {
+    try {
+        Class.forName(name);
+        return true;
+    } catch (Exception e) {
+        return false;
+    }
+}
+
+这就是为什么我们只需要把Log4j的jar包放到classpath中，Commons Logging就会自动使用Log4j的原因。
+ 
+
+
