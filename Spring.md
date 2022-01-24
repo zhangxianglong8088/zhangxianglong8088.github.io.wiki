@@ -16,7 +16,7 @@ Spring Framework
         }
       如上，通过用户名称查询用户的订单，订单service依赖 用户service，需要在订单的service里面new Uservice，用户service和订单service相互耦合
 
-      如何通过Spring容器创建Bean:
+      如何通过xml配置 Spring容器创建Bean:
      (1)在resource下建立application.xml 文件
             <?xml version="1.0" encoding="UTF-8"?>
         <beans xmlns="http://www.springframework.org/schema/beans"
@@ -38,6 +38,39 @@ Spring Framework
             UserService userService =  context.getBean(UserService.class);
             userService.sayHello();
             Spring默认获取单例
+
+
+        使用Annotation配置 Spring容器创建bean
+（1）、创建一个AppConfig
+      @Configuration
+      @ComponentScan
+      public class AppConfig {
+         public static void main(String[] args) {
+         ApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
+         UserService userService = context.getBean(UserService.class);
+         userService.sayHello();
+       }
+     }
+（2）、UserService添加注解
+        @Component
+        public class UserService {
+
+        @Resource
+        private OrderService orderService;
+  
+          public void sayHello() {
+          System.out.println("hello world");
+          orderService.getOrder();
+        }
+     }
+     @Configuration：表示是一个配置类‘
+     @ComponentScan：告诉容器，自动搜索当前类所在包及其子包
+     注解Annotation使用注意点：
+     每个Bean被标注为@Component并正确使用@Autowired注入；
+     配置类被标注为@Configuration和@ComponentScan；
+     所有Bean均在指定包以及子包内。
+       
+
     
         
     
